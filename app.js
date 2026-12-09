@@ -23,11 +23,11 @@ const btnExportCsv = document.getElementById('btn-export-csv');
 
 // Chemical Mapping
 const chemKeyMap = {
-    alum: { name: 'Alum', qty: 'alum_qty', cost: 'alum_cost', color: '#cc66ff' },
-    chlorine: { name: 'Chlorine', qty: 'chlorine_qty', cost: 'chlorine_cost', color: '#33ccff' },
-    citric: { name: 'Citric Acid', qty: 'citric_qty', cost: 'citric_cost', color: '#ffcc00' },
-    hcl: { name: 'HCl', qty: 'hcl_qty', cost: 'hcl_cost', color: '#ff5533' },
-    naoh: { name: 'NaOH', qty: 'naoh_qty', cost: 'naoh_cost', color: '#00e676' }
+    alum: { name: 'Alum', qty: 'alum_qty', ppm: 'alum_ppm', cost: 'alum_cost', color: '#cc66ff' },
+    chlorine: { name: 'Chlorine', qty: 'chlorine_qty', ppm: 'chlorine_ppm', cost: 'chlorine_cost', color: '#33ccff' },
+    citric: { name: 'Citric Acid', qty: 'citric_qty', ppm: 'citric_ppm', cost: 'citric_cost', color: '#ffcc00' },
+    hcl: { name: 'HCl', qty: 'hcl_qty', ppm: 'hcl_ppm', cost: 'hcl_cost', color: '#ff5533' },
+    naoh: { name: 'NaOH', qty: 'naoh_qty', ppm: 'naoh_ppm', cost: 'naoh_cost', color: '#00e676' }
 };
 let activeChem = 'alum';
 let activeChemPpm = 'alum';
@@ -103,25 +103,31 @@ const CI_Q = {
 // Column indices (0-based) ตรงกับ Raw data sheet
 const CI = {
     DATE:           0,   // A
-    ALUM_QTY:       1,   // B
-    ALUM_COST:      2,   // C
-    CL_QTY:         3,   // D
-    CL_COST:        4,   // E
-    CITRIC_QTY:     5,   // F
-    CITRIC_COST:    6,   // G
-    HCL_QTY:        7,   // H
-    HCL_COST:       8,   // I
-    NAOH_QTY:       9,   // J
-    NAOH_COST:      10,  // K
-    CHEM_COST_M3:   12,  // M
-    ELEC_COST_M3:   14,  // O
-    TOTAL_COST_M3:  15,  // P
-    WATER_QTY:      16,  // Q
-    YIELD:          20,  // U
-    INLET_QTY:      18,  // S
-    PROD_QTY:       19,  // T
-    ELEC1:          40,  // AO
-    ELEC2:          42,  // AQ
+    ALUM_PPM:       1,   // B  (ppm)
+    ALUM_COST:      2,   // C  (baht)
+    CL_PPM:         3,   // D  (ppm)
+    CL_COST:        4,   // E  (baht)
+    CITRIC_PPM:     5,   // F  (ppm)
+    CITRIC_COST:    6,   // G  (baht)
+    HCL_PPM:        7,   // H  (ppm)
+    HCL_COST:       8,   // I  (baht)
+    NAOH_PPM:       9,   // J  (ppm)
+    NAOH_COST:      10,  // K  (baht)
+    CHEM_COST_M3:   12,  // M  (baht/m3)
+    ELEC_COST_BAHT: 13,  // N  (baht)
+    ELEC_COST_M3:   14,  // O  (baht/m3)
+    TOTAL_COST_M3:  15,  // P  (baht/m3)
+    WATER_QTY:      16,  // Q  (m3)
+    YIELD:          20,  // U  (%)
+    INLET_QTY:      18,  // S  (m3)
+    PROD_QTY:       19,  // T  (m3)
+    ELEC1:          40,  // AO (kW)
+    ELEC2:          42,  // AQ (kW)
+    ALUM_KG:        111, // DH (kg)
+    CL_KG:          121, // DR (kg)
+    CITRIC_KG:      131, // EB (kg)
+    HCL_KG:         141, // EL (kg)
+    NAOH_KG:        151, // EV (kg)
 };
 
 // Simple CSV row parser (handles quoted fields)
@@ -189,18 +195,24 @@ function csvToRecords(csvText) {
             date:           dateStr,
             water_qty:      parseNum(cols[CI.WATER_QTY]),
             system_yield:   parseYield(cols[CI.YIELD]),
-            alum_qty:       parseNum(cols[CI.ALUM_QTY]),
+            alum_qty:       parseNum(cols[CI.ALUM_KG]),
+            alum_ppm:       parseNum(cols[CI.ALUM_PPM]),
             alum_cost:      parseNum(cols[CI.ALUM_COST]),
-            chlorine_qty:   parseNum(cols[CI.CL_QTY]),
+            chlorine_qty:   parseNum(cols[CI.CL_KG]),
+            chlorine_ppm:   parseNum(cols[CI.CL_PPM]),
             chlorine_cost:  parseNum(cols[CI.CL_COST]),
-            citric_qty:     parseNum(cols[CI.CITRIC_QTY]),
+            citric_qty:     parseNum(cols[CI.CITRIC_KG]),
+            citric_ppm:     parseNum(cols[CI.CITRIC_PPM]),
             citric_cost:    parseNum(cols[CI.CITRIC_COST]),
-            hcl_qty:        parseNum(cols[CI.HCL_QTY]),
+            hcl_qty:        parseNum(cols[CI.HCL_KG]),
+            hcl_ppm:        parseNum(cols[CI.HCL_PPM]),
             hcl_cost:       parseNum(cols[CI.HCL_COST]),
-            naoh_qty:       parseNum(cols[CI.NAOH_QTY]),
+            naoh_qty:       parseNum(cols[CI.NAOH_KG]),
+            naoh_ppm:       parseNum(cols[CI.NAOH_PPM]),
             naoh_cost:      parseNum(cols[CI.NAOH_COST]),
             chem_cost_m3:   parseNum(cols[CI.CHEM_COST_M3]),
             elec_qty:       parseNum(cols[CI.ELEC1]) + parseNum(cols[CI.ELEC2]),
+            elec_cost:      parseNum(cols[CI.ELEC_COST_BAHT]),
             elec_cost_m3:   parseNum(cols[CI.ELEC_COST_M3]),
             total_cost_m3:  parseNum(cols[CI.CHEM_COST_M3]) + parseNum(cols[CI.ELEC_COST_M3]),
             inlet_qty:      parseNum(cols[CI.INLET_QTY]),
@@ -1398,7 +1410,7 @@ function renderDailyTable() {
                 <td class="highlight-col">${formatNum(r.water_qty)}</td>
                 <td ${yieldClass}>${yieldText}</td>
                 <td>${formatNum(r.elec_qty, 1)}</td>
-                <td>${formatNum(r.elec_qty * 4.0, 0)}</td> <!-- Electricity cost is qty * 4.0 -->
+                <td>${formatNum(r.elec_cost, 0)}</td>
                 <td ${chemCostClass}>${formatNum(r.chem_cost_m3, 2)}</td>
                 <td ${elecCostClass}>${formatNum(r.elec_cost_m3, 2)}</td>
                 <td ${totalCostClass}>${formatNum(r.total_cost_m3, 2)}</td>
@@ -1460,6 +1472,7 @@ function updateCharts(viewMode) {
 function aggregateWeekly(records) {
     // Group records by week number
     const weeks = {};
+    const avgArr = (arr) => arr.length > 0 ? (arr.reduce((s, x) => s + x, 0) / arr.length) : 0;
     records.forEach(r => {
         const d = new Date(r.date);
         // Simple week number calculation
@@ -1476,6 +1489,11 @@ function aggregateWeekly(records) {
                 chem_costs: [],
                 elec_costs: [],
                 total_costs: [],
+                alum_ppms: [],
+                chlorine_ppms: [],
+                citric_ppms: [],
+                hcl_ppms: [],
+                naoh_ppms: [],
                 elec_qty: 0
             };
         }
@@ -1488,6 +1506,11 @@ function aggregateWeekly(records) {
         if (r.chem_cost_m3 > 0) weeks[weekNum].chem_costs.push(r.chem_cost_m3);
         if (r.elec_cost_m3 > 0) weeks[weekNum].elec_costs.push(r.elec_cost_m3);
         if (r.total_cost_m3 > 0) weeks[weekNum].total_costs.push(r.total_cost_m3);
+        if (r.alum_ppm > 0) weeks[weekNum].alum_ppms.push(r.alum_ppm);
+        if (r.chlorine_ppm > 0) weeks[weekNum].chlorine_ppms.push(r.chlorine_ppm);
+        if (r.citric_ppm > 0) weeks[weekNum].citric_ppms.push(r.citric_ppm);
+        if (r.hcl_ppm > 0) weeks[weekNum].hcl_ppms.push(r.hcl_ppm);
+        if (r.naoh_ppm > 0) weeks[weekNum].naoh_ppms.push(r.naoh_ppm);
     });
 
     return Object.keys(weeks).map(k => {
@@ -1496,9 +1519,14 @@ function aggregateWeekly(records) {
             date: w.label,
             water_qty: w.water_qty,
             system_yield: w.inlet_qty > 0 ? (w.prod_qty / w.inlet_qty * 100) : null,
-            chem_cost_m3: w.chem_costs.length > 0 ? (w.chem_costs.reduce((s, x) => s + x, 0) / w.chem_costs.length) : 0,
-            elec_cost_m3: w.elec_costs.length > 0 ? (w.elec_costs.reduce((s, x) => s + x, 0) / w.elec_costs.length) : 0,
-            total_cost_m3: w.total_costs.length > 0 ? (w.total_costs.reduce((s, x) => s + x, 0) / w.total_costs.length) : 0,
+            chem_cost_m3: avgArr(w.chem_costs),
+            elec_cost_m3: avgArr(w.elec_costs),
+            total_cost_m3: avgArr(w.total_costs),
+            alum_ppm: avgArr(w.alum_ppms),
+            chlorine_ppm: avgArr(w.chlorine_ppms),
+            citric_ppm: avgArr(w.citric_ppms),
+            hcl_ppm: avgArr(w.hcl_ppms),
+            naoh_ppm: avgArr(w.naoh_ppms),
             elec_qty: w.elec_qty
         };
     });
@@ -1507,6 +1535,7 @@ function aggregateWeekly(records) {
 // Aggregate Data by Month
 function aggregateMonthly(records) {
     const months = {};
+    const avgArr = (arr) => arr.length > 0 ? (arr.reduce((s, x) => s + x, 0) / arr.length) : 0;
     const monthNames = [
         'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
         'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
@@ -1525,6 +1554,11 @@ function aggregateMonthly(records) {
                 chem_costs: [],
                 elec_costs: [],
                 total_costs: [],
+                alum_ppms: [],
+                chlorine_ppms: [],
+                citric_ppms: [],
+                hcl_ppms: [],
+                naoh_ppms: [],
                 elec_qty: 0
             };
         }
@@ -1537,6 +1571,11 @@ function aggregateMonthly(records) {
         if (r.chem_cost_m3 > 0) months[mName].chem_costs.push(r.chem_cost_m3);
         if (r.elec_cost_m3 > 0) months[mName].elec_costs.push(r.elec_cost_m3);
         if (r.total_cost_m3 > 0) months[mName].total_costs.push(r.total_cost_m3);
+        if (r.alum_ppm > 0) months[mName].alum_ppms.push(r.alum_ppm);
+        if (r.chlorine_ppm > 0) months[mName].chlorine_ppms.push(r.chlorine_ppm);
+        if (r.citric_ppm > 0) months[mName].citric_ppms.push(r.citric_ppm);
+        if (r.hcl_ppm > 0) months[mName].hcl_ppms.push(r.hcl_ppm);
+        if (r.naoh_ppm > 0) months[mName].naoh_ppms.push(r.naoh_ppm);
     });
 
     return Object.keys(months).map(k => {
@@ -1545,9 +1584,14 @@ function aggregateMonthly(records) {
             date: m.label,
             water_qty: m.water_qty,
             system_yield: m.inlet_qty > 0 ? (m.prod_qty / m.inlet_qty * 100) : null,
-            chem_cost_m3: m.chem_costs.length > 0 ? (m.chem_costs.reduce((s, x) => s + x, 0) / m.chem_costs.length) : 0,
-            elec_cost_m3: m.elec_costs.length > 0 ? (m.elec_costs.reduce((s, x) => s + x, 0) / m.elec_costs.length) : 0,
-            total_cost_m3: m.total_costs.length > 0 ? (m.total_costs.reduce((s, x) => s + x, 0) / m.total_costs.length) : 0,
+            chem_cost_m3: avgArr(m.chem_costs),
+            elec_cost_m3: avgArr(m.elec_costs),
+            total_cost_m3: avgArr(m.total_costs),
+            alum_ppm: avgArr(m.alum_ppms),
+            chlorine_ppm: avgArr(m.chlorine_ppms),
+            citric_ppm: avgArr(m.citric_ppms),
+            hcl_ppm: avgArr(m.hcl_ppms),
+            naoh_ppm: avgArr(m.naoh_ppms),
             elec_qty: m.elec_qty
         };
     });
@@ -1778,21 +1822,21 @@ function updateChemPpmSection() {
     }
 
     // Determine current value
-    let val = activeDayRecord ? activeDayRecord[chemMeta.qty] : null;
+    let val = activeDayRecord ? activeDayRecord[chemMeta.ppm] : null;
     if (selectedMonth === 'all') {
-        val = getAvg(allRecords, chemMeta.qty);
+        val = getAvg(allRecords, chemMeta.ppm);
     } else if (viewMode === 'weekly' || viewMode === 'monthly') {
-        val = getAvg(filteredRecords, chemMeta.qty);
+        val = getAvg(filteredRecords, chemMeta.ppm);
     } else if (isRange) {
-        val = getAvg(activeRangeRecords, chemMeta.qty);
+        val = getAvg(activeRangeRecords, chemMeta.ppm);
     }
 
     // Calculate month & year stats
     const activeMonth = activeDayRecord ? activeDayRecord.date.split('-')[1] : null;
     const monthRecords = allRecords.filter(r => r.date.split('-')[1] === activeMonth);
-    const monthAvg = getAvg(monthRecords, chemMeta.qty);
-    const yearAvg = getAvg(allRecords, chemMeta.qty);
-    const rangeAvg = isRange ? getAvg(activeRangeRecords, chemMeta.qty) : val;
+    const monthAvg = getAvg(monthRecords, chemMeta.ppm);
+    const yearAvg = getAvg(allRecords, chemMeta.ppm);
+    const rangeAvg = isRange ? getAvg(activeRangeRecords, chemMeta.ppm) : val;
 
     setTxt('tab-ppm-daily', val !== null ? formatNum(val, 2) : '-');
     setTxt('tab-ppm-range-avg', rangeAvg !== null ? formatNum(rangeAvg, 2) : '-');
@@ -1813,7 +1857,7 @@ function updateChemPpmSection() {
     }
 
     const labels = dataset.map(r => formatDateLabel(r.date, viewMode));
-    const ppmData = dataset.map(r => r[chemMeta.qty]);
+    const ppmData = dataset.map(r => r[chemMeta.ppm]);
 
     if (charts.chemPpm) {
         charts.chemPpm.destroy();
@@ -2018,7 +2062,7 @@ function exportCSV() {
             r.water_qty,
             r.system_yield !== null ? r.system_yield : '',
             r.elec_qty,
-            r.elec_qty * 4.0,
+            r.elec_cost,
             r.chem_cost_m3,
             r.elec_cost_m3,
             r.total_cost_m3,
